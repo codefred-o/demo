@@ -7,24 +7,43 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <a href="#game-board" class="skip-link">Skip to game board</a>
+    <a href="#reset-btn" class="skip-link">Skip to reset button</a>
+
     <div class="container">
         <h1>Tic-Tac-Toe</h1>
-        <div class="game-info">
-            <div class="current-player">Current Player: <span id="current-player" aria-live="polite">X</span></div>
-            <div class="status" id="status" aria-live="assertive"></div>
+
+        <section class="game-instructions" aria-labelledby="instructions-heading">
+            <h2 id="instructions-heading" class="sr-only">Game Instructions</h2>
+            <p class="instructions-text">
+                Navigate the board using Tab or Arrow keys. Press Enter or Space to place your mark.
+                Press R to reset the game. Get three in a row to win!
+            </p>
+        </section>
+
+        <div class="game-info" role="region" aria-label="Game Status">
+            <div class="current-player" id="current-player-container">
+                Current Player: <span id="current-player" aria-live="polite" aria-atomic="true">X</span>
+            </div>
+            <div class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
-        <div class="game-board" role="grid" aria-label="Tic-Tac-Toe game board">
-            <div class="cell" data-cell="0" role="gridcell"></div>
-            <div class="cell" data-cell="1" role="gridcell"></div>
-            <div class="cell" data-cell="2" role="gridcell"></div>
-            <div class="cell" data-cell="3" role="gridcell"></div>
-            <div class="cell" data-cell="4" role="gridcell"></div>
-            <div class="cell" data-cell="5" role="gridcell"></div>
-            <div class="cell" data-cell="6" role="gridcell"></div>
-            <div class="cell" data-cell="7" role="gridcell"></div>
-            <div class="cell" data-cell="8" role="gridcell"></div>
+
+        <div id="game-board" class="game-board" role="grid" aria-label="Tic-Tac-Toe game board. 3 by 3 grid. Use arrow keys to navigate cells.">
+            <div class="cell" data-cell="0" data-row="0" data-col="0" role="gridcell" tabindex="0" aria-label="Row 1, Column 1, empty"></div>
+            <div class="cell" data-cell="1" data-row="0" data-col="1" role="gridcell" tabindex="0" aria-label="Row 1, Column 2, empty"></div>
+            <div class="cell" data-cell="2" data-row="0" data-col="2" role="gridcell" tabindex="0" aria-label="Row 1, Column 3, empty"></div>
+            <div class="cell" data-cell="3" data-row="1" data-col="0" role="gridcell" tabindex="0" aria-label="Row 2, Column 1, empty"></div>
+            <div class="cell" data-cell="4" data-row="1" data-col="1" role="gridcell" tabindex="0" aria-label="Row 2, Column 2, empty"></div>
+            <div class="cell" data-cell="5" data-row="1" data-col="2" role="gridcell" tabindex="0" aria-label="Row 2, Column 3, empty"></div>
+            <div class="cell" data-cell="6" data-row="2" data-col="0" role="gridcell" tabindex="0" aria-label="Row 3, Column 1, empty"></div>
+            <div class="cell" data-cell="7" data-row="2" data-col="1" role="gridcell" tabindex="0" aria-label="Row 3, Column 2, empty"></div>
+            <div class="cell" data-cell="8" data-row="2" data-col="2" role="gridcell" tabindex="0" aria-label="Row 3, Column 3, empty"></div>
         </div>
-        <button class="reset-btn" id="reset-btn">Reset Game</button>
+
+        <button class="reset-btn" id="reset-btn" aria-label="Reset game. Keyboard shortcut: R">
+            Reset Game
+            <span class="shortcut-hint" aria-hidden="true">(R)</span>
+        </button>
     </div>
     <script src="script.js"></script>
 </body>
