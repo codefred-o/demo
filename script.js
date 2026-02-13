@@ -28,12 +28,12 @@ class TicTacToe {
     }
     
     initializeGame() {
-        this.cells.forEach(cell => {
-            cell.setAttribute('tabindex', '0');
-            cell.setAttribute('role', 'button');
-            cell.setAttribute('aria-label', 'Game cell');
-            cell.addEventListener('click', this.handleCellClick.bind(this));
-            cell.addEventListener('keydown', this.handleKeyDown.bind(this));
+        this.cells.forEach(gameCell => {
+            gameCell.setAttribute('tabindex', '0');
+            gameCell.setAttribute('role', 'button');
+            gameCell.setAttribute('aria-label', 'Game cell');
+            gameCell.addEventListener('click', this.handleCellClick.bind(this));
+            gameCell.addEventListener('keydown', this.handleKeyDown.bind(this));
         });
         
         this.resetButton.addEventListener('click', this.resetGame.bind(this));
@@ -48,21 +48,21 @@ class TicTacToe {
     }
     
     handleCellClick(event) {
-        const cell = event.target;
-        const cellIndex = parseInt(cell.getAttribute('data-cell'), 10);
+        const gameCell = event.target;
+        const gameCellIndex = parseInt(gameCell.getAttribute('data-cell'), 10);
         
-        if (isNaN(cellIndex) || this.gameBoard[cellIndex] !== '' || !this.gameActive) {
+        if (isNaN(gameCellIndex) || this.gameBoard[gameCellIndex] !== '' || !this.gameActive) {
             return;
         }
         
-        this.makeMove(cellIndex, cell);
+        this.makeMove(gameCellIndex, gameCell);
     }
     
-    makeMove(cellIndex, cell) {
-        this.gameBoard[cellIndex] = this.currentPlayer;
-        cell.textContent = this.currentPlayer;
-        cell.classList.add(`cell-${this.currentPlayer.toLowerCase()}`);
-        cell.setAttribute('aria-label', `Cell ${cellIndex}, ${this.currentPlayer}`);
+    makeMove(gameCellIndex, gameCell) {
+        this.gameBoard[gameCellIndex] = this.currentPlayer;
+        gameCell.textContent = this.currentPlayer;
+        gameCell.classList.add(`cell-${this.currentPlayer.toLowerCase()}`);
+        gameCell.setAttribute('aria-label', `Cell ${gameCellIndex}, ${this.currentPlayer}`);
         
         this.checkResult();
     }
@@ -130,10 +130,10 @@ class TicTacToe {
         this.gameActive = true;
         this.statusElement.textContent = '';
         
-        this.cells.forEach((cell, index) => {
-            cell.textContent = '';
-            cell.classList.remove('cell-x', 'cell-o', 'winner');
-            cell.setAttribute('aria-label', `Cell ${index}, empty`);
+        this.cells.forEach((gameCell, index) => {
+            gameCell.textContent = '';
+            gameCell.classList.remove('cell-x', 'cell-o', 'winner');
+            gameCell.setAttribute('aria-label', `Cell ${index}, empty`);
         });
         
         this.updateCurrentPlayerDisplay();
