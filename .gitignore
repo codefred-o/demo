@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Coverage reports
+coverage/
+
+# Environment
+.env
+.envrc
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

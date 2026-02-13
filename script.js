@@ -1,8 +1,11 @@
+/**
+ * TicTacToe - Main game controller that handles DOM interactions
+ * Uses GameLogic for all game state and logic
+ */
+
 class TicTacToe {
     constructor() {
-        this.currentPlayer = 'X';
-        this.gameBoard = ['', '', '', '', '', '', '', '', ''];
-        this.gameActive = true;
+        this.gameLogic = new GameLogic();
         this.cells = document.querySelectorAll('.cell');
         this.currentPlayerElement = document.getElementById('current-player');
         this.statusElement = document.getElementById('status');
@@ -13,31 +16,20 @@ class TicTacToe {
             return;
         }
         
-        this.winningConditions = [
-            [0, 1, 2],
-            [3, 4, 5],
-            [6, 7, 8],
-            [0, 3, 6],
-            [1, 4, 7],
-            [2, 5, 8],
-            [0, 4, 8],
-            [2, 4, 6]
-        ];
-        
         this.initializeGame();
     }
     
     initializeGame() {
-        this.cells.forEach(cell => {
+        this.cells.forEach((cell, index) => {
             cell.setAttribute('tabindex', '0');
             cell.setAttribute('role', 'button');
-            cell.setAttribute('aria-label', 'Game cell');
+            cell.setAttribute('aria-label', `Cell ${index}, empty`);
             cell.addEventListener('click', this.handleCellClick.bind(this));
             cell.addEventListener('keydown', this.handleKeyDown.bind(this));
         });
         
         this.resetButton.addEventListener('click', this.resetGame.bind(this));
-        this.updateCurrentPlayerDisplay();
+        this.updateDisplay();
     }
     
     handleKeyDown(event) {
@@ -51,83 +43,55 @@ class TicTacToe {
         const cell = event.target;
         const cellIndex = parseInt(cell.getAttribute('data-cell'), 10);
         
-        if (isNaN(cellIndex) || this.gameBoard[cellIndex] !== '' || !this.gameActive) {
+        if (isNaN(cellIndex)) {
             return;
         }
         
-        this.makeMove(cellIndex, cell);
+        const result = this.gameLogic.makeMove(cellIndex);
+        
+        if (result.success) {
+            this.updateCellDisplay(cell, cellIndex, result.player);
+            this.handleGameResult(result);
+        }
     }
     
-    makeMove(cellIndex, cell) {
-        this.gameBoard[cellIndex] = this.currentPlayer;
-        cell.textContent = this.currentPlayer;
-        cell.classList.add(`cell-${this.currentPlayer.toLowerCase()}`);
-        cell.setAttribute('aria-label', `Cell ${cellIndex}, ${this.currentPlayer}`);
-        
-        this.checkResult();
+    updateCellDisplay(cell, cellIndex, player) {
+        cell.textContent = player;
+        cell.classList.add(`cell-${player.toLowerCase()}`);
+        cell.setAttribute('aria-label', `Cell ${cellIndex}, ${player}`);
     }
     
-    checkResult() {
-        let roundWon = false;
-        let winningCombination = [];
-        
-        for (let i = 0; i < this.winningConditions.length; i++) {
-            const [a, b, c] = this.winningConditions[i];
-            
-            if (this.gameBoard[a] === '' || this.gameBoard[b] === '' || this.gameBoard[c] === '') {
-                continue;
+    handleGameResult(result) {
+        if (result.gameOver) {
+            if (result.winner) {
+                this.statusElement.textContent = `Player ${result.winner} wins! 🎉`;
+                this.statusElement.setAttribute('aria-live', 'polite');
+                
+                result.winningCombination.forEach(index => {
+                    this.cells[index].classList.add('winner');
+                    this.cells[index].setAttribute('aria-label', `Cell ${index}, winner`);
+                });
+            } else if (result.isDraw) {
+                this.statusElement.textContent = "It's a draw! 🤝";
             }
-            
-            if (this.gameBoard[a] === this.gameBoard[b] && this.gameBoard[b] === this.gameBoard[c]) {
-                roundWon = true;
-                winningCombination = [a, b, c];
-                break;
-            }
+        } else {
+            this.updateCurrentPlayerDisplay();
         }
-        
-        if (roundWon) {
-            this.handleWin(winningCombination);
-            return;
-        }
-        
-        if (!this.gameBoard.includes('')) {
-            this.handleDraw();
-            return;
-        }
-        
-        this.switchPlayer();
-    }
-    
-    handleWin(winningCombination) {
-        this.statusElement.textContent = `Player ${this.currentPlayer} wins! 🎉`;
-        this.statusElement.setAttribute('aria-live', 'polite');
-        this.gameActive = false;
-        
-        winningCombination.forEach(index => {
-            this.cells[index].classList.add('winner');
-            this.cells[index].setAttribute('aria-label', `Cell ${index}, winner`);
-        });
-    }
-    
-    handleDraw() {
-        this.statusElement.textContent = "It's a draw! 🤝";
-        this.gameActive = false;
-    }
-    
-    switchPlayer() {
-        this.currentPlayer = this.currentPlayer === 'X' ? 'O' : 'X';
-        this.updateCurrentPlayerDisplay();
     }
     
     updateCurrentPlayerDisplay() {
-        this.currentPlayerElement.textContent = this.currentPlayer;
-        this.currentPlayerElement.style.color = this.currentPlayer === 'X' ? '#e74c3c' : '#3498db';
+        const state = this.gameLogic.getGameState();
+        this.currentPlayerElement.textContent = state.currentPlayer;
+        this.currentPlayerElement.style.color = state.currentPlayer === 'X' ? '#e74c3c' : '#3498db';
+    }
+    
+    updateDisplay() {
+        this.updateCurrentPlayerDisplay();
     }
     
     resetGame() {
-        this.currentPlayer = 'X';
-        this.gameBoard = ['', '', '', '', '', '', '', '', ''];
-        this.gameActive = true;
+        this.gameLogic.reset();
+        
         this.statusElement.textContent = '';
         
         this.cells.forEach((cell, index) => {
@@ -136,10 +100,15 @@ class TicTacToe {
             cell.setAttribute('aria-label', `Cell ${index}, empty`);
         });
         
-        this.updateCurrentPlayerDisplay();
+        this.updateDisplay();
     }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     new TicTacToe();
 });
+
+// Export for testing
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = TicTacToe;
+}
