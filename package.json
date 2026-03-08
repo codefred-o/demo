@@ -1,0 +1,15 @@
+{
+  "name": "game-interaction-tests-9392f49a",
+  "version": "1.0.0",
+  "description": "A modern, accessible, and responsive Tic-Tac-Toe game built with vanilla HTML, CSS, and JavaScript.",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "jest": "^30.2.0"
+  }
+}
